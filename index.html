@@ -509,22 +509,22 @@
     normal: {
       id: "normal",
       label: "NORMAL",
-      summary: "18WAVE制・被弾時NOVAリセット・残機3",
+      summary: "18WAVE制・被弾時NOVA Lv-1・残機3",
       cols: 11, rows: 5, startX: 115, gapX: 51, gapY: 38,
       baseSpeed: 26, speedPerWave: 9, stepEvery: 0.46,
       fireIntervalMult: 1.0, bulletSpeedMult: 1.0,
-      bossHpMult: 1.0, bossSpeedMult: 1.0, bossFireMult: 0.95,
+      bossHpMult: 1.0, bossSpeedMult: 1.0, bossFireMult: 1.0,
       startLives: 3, extraLifeStep: 3000,
-      clearWave: 18, maxMagicLv: 5, novaResetOnHit: "full"
+      clearWave: 18, maxMagicLv: 5, novaResetOnHit: "step"
     },
     hard: {
       id: "hard",
       label: "HARD",
-      summary: "無限WAVE・高速弾幕・被弾時NOVAリセット",
+      summary: "無限WAVE・高速弾幕・被弾時NOVA Lv1リセット",
       cols: 12, rows: 5, startX: 118, gapX: 46, gapY: 36,
       baseSpeed: 34, speedPerWave: 11, stepEvery: 0.36,
       fireIntervalMult: 0.74, bulletSpeedMult: 1.22,
-      bossHpMult: 1.25, bossSpeedMult: 1.15, bossFireMult: 0.78,
+      bossHpMult: 1.25, bossSpeedMult: 1.15, bossFireMult: 0.82,
       startLives: 3, extraLifeStep: 3500,
       clearWave: 0, maxMagicLv: 5, novaResetOnHit: "full"
     },
@@ -535,7 +535,7 @@
       cols: 11, rows: 5, startX: 115, gapX: 51, gapY: 38,
       baseSpeed: 28, speedPerWave: 9.5, stepEvery: 0.44,
       fireIntervalMult: 0.92, bulletSpeedMult: 1.06,
-      bossHpMult: 1.08, bossSpeedMult: 1.05, bossFireMult: 0.9,
+      bossHpMult: 1.08, bossSpeedMult: 1.05, bossFireMult: 0.94,
       startLives: 3, extraLifeStep: 3200,
       clearWave: 0, maxMagicLv: Infinity, novaResetOnHit: "step"
     }
@@ -814,7 +814,7 @@
     dragonTimer = 0;
     dragonInterval = 9.0 + Math.random() * 5.0;
     const bossLevel = Math.max(1, Math.floor(wave / 3));
-    const maxHp = Math.round((44 + bossLevel * 22) * d.bossHpMult);
+    const maxHp = Math.round((32 + bossLevel * 16) * d.bossHpMult);
     boss = {
       x: W / 2 - 52,
       y: 78,
@@ -822,12 +822,12 @@
       w: 104,
       h: 56,
       dir: 1,
-      speed: Math.min(280, (122 + (bossLevel - 1) * 14) * d.bossSpeedMult),
+      speed: Math.min(280, (118 + (bossLevel - 1) * 14) * d.bossSpeedMult),
       hp: maxHp,
       maxHp,
       level: bossLevel,
       name: getBossTitle(bossLevel),
-      fireTimer: 0.9 * d.bossFireMult,
+      fireTimer: 1.05 * d.bossFireMult,
       patternStep: 0,
       phaseTime: 0,
       flashTimer: 0,
@@ -1085,7 +1085,7 @@
     if (boss) {
       boss.chargeState = null;
       boss.y = boss.baseY;
-      boss.fireTimer = 1.0 * d.bossFireMult;
+      boss.fireTimer = 1.05 * d.bossFireMult;
     }
     shakeTimer = 0.55;
     flashTimer = 0.22;
@@ -1656,11 +1656,11 @@
     }
 
     if (!bossBeam) {
-      const spd = boss.speed * (enraged ? 1.38 : 1.0);
+      const spd = boss.speed * (enraged ? 1.35 : 1.0);
       boss.x += boss.dir * spd * dt;
       if (boss.x < 24) { boss.x = 24; boss.dir = 1; }
       if (boss.x + boss.w > W - 24) { boss.x = W - 24 - boss.w; boss.dir = -1; }
-      boss.y = boss.baseY + Math.sin(boss.phaseTime * (enraged ? 4.4 : 2.8)) * 10;
+      boss.y = boss.baseY + Math.sin(boss.phaseTime * (enraged ? 4.2 : 2.6)) * 10;
     } else {
       return;
     }
@@ -1669,14 +1669,14 @@
     if (boss.fireTimer <= 0) {
       const cx = boss.x + boss.w / 2;
       const by = boss.y + boss.h - 4;
-      const baseSpeed = Math.min(460, (255 + (boss.level - 1) * 24 + (enraged ? 30 : 0)) * d.bulletSpeedMult);
+      const baseSpeed = Math.min(460, (225 + (boss.level - 1) * 24 + (enraged ? 26 : 0)) * d.bulletSpeedMult);
       const step = boss.patternStep++;
 
       if (boss.level === 1) {
         const p = step % (enraged ? 3 : 2);
         if (p === 0) fireBossSpread(cx, by, baseSpeed, enraged);
         else if (p === 1) fireBossAimed(cx, by, baseSpeed, enraged);
-        else fireBossBarrage(cx, by, baseSpeed, true);
+        else fireBossBarrage(cx, by, baseSpeed, enraged);
       } else if (boss.level === 2) {
         if (!enraged) {
           const p = step % 4;
@@ -1719,12 +1719,19 @@
         }
       }
 
-      const rawInterval = (enraged ? 0.64 : 0.88) - Math.min(0.28, (boss.level - 1) * 0.05);
-      boss.fireTimer = Math.max(0.36, rawInterval * d.bossFireMult);
+      const rawInterval = boss.level === 1
+        ? (enraged ? 0.78 : 1.05)
+        : ((enraged ? 0.66 : 0.90) - Math.min(0.28, (boss.level - 2) * 0.05));
+      boss.fireTimer = Math.max(0.38, rawInterval * d.bossFireMult);
     }
   }
   function fireBossSpread(cx, by, baseSpeed, enraged) {
-    const vxs = enraged ? [-210, -135, -65, 0, 65, 135, 210] : [-170, -85, 0, 85, 170];
+    let vxs;
+    if (boss.level === 1) {
+      vxs = enraged ? [-170, -85, 0, 85, 170] : [-110, 0, 110];
+    } else {
+      vxs = enraged ? [-210, -135, -65, 0, 65, 135, 210] : [-170, -85, 0, 85, 170];
+    }
     vxs.forEach(vx => {
       enemyBullets.push({ x: cx - 2, y: by, w: 5, h: 13, vx, vy: baseSpeed });
       waveEnemyShots++;
@@ -1734,8 +1741,13 @@
     const px = player.x + player.w / 2;
     const py = player.y + player.h / 2;
     const ang = Math.atan2(py - by, px - cx);
-    const aimSpd = baseSpeed * 1.18;
-    const offsets = enraged ? [-0.18, 0, 0.18] : [-0.13, 0, 0.13];
+    const aimSpd = baseSpeed * (boss.level === 1 ? 1.12 : 1.18);
+    let offsets;
+    if (boss.level === 1) {
+      offsets = enraged ? [-0.14, 0, 0.14] : [-0.10, 0.10];
+    } else {
+      offsets = enraged ? [-0.18, 0, 0.18] : [-0.13, 0, 0.13];
+    }
     offsets.forEach(offset => {
       enemyBullets.push({
         x: cx - 2, y: by, w: 5, h: 13,
@@ -1746,7 +1758,7 @@
     });
   }
   function fireBossBarrage(cx, by, baseSpeed, enraged) {
-    const count = enraged ? 7 : 5;
+    const count = boss.level === 1 ? 5 : (enraged ? 7 : 5);
     const half = Math.floor(count / 2);
     for (let i = -half; i <= half; i++) {
       enemyBullets.push({
@@ -1754,7 +1766,7 @@
         y: by,
         w: 5,
         h: 13,
-        vx: i * 48,
+        vx: i * 46,
         vy: baseSpeed * 0.96
       });
       waveEnemyShots++;
@@ -2030,7 +2042,6 @@
     ctx.font = "bold 24px Consolas, monospace";
     ctx.fillText(`FINAL SCORE : ${String(score).padStart(4, "0")}`, W/2, by + 148);
 
-    // 左右セレクトボタン
     const btnW = 228, btnH = 66, gap = 24;
     const startX = W/2 - btnW - gap/2;
     const btnY = by + 182;
