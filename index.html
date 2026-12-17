@@ -16,27 +16,34 @@
   .wrap { width: min(96vw, 900px); padding: 18px 12px 24px; }
   h1 { margin: 0 0 10px; text-align: center; font-size: clamp(20px, 4vw, 30px); letter-spacing: .12em; color: #f4d57b; }
   .hud {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    padding: 10px 14px; border: 1px solid #483a70; border-bottom: 0;
-    background: #141024; font-size: clamp(12px, 2.2vw, 16px);
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 10px 12px; border: 1px solid #483a70; border-bottom: 0;
+    background: #141024; font-size: clamp(12px, 2.1vw, 15px);
   }
   .hud strong { color: #d5b8ff; font-weight: normal; }
   .diff-badge {
-    font-size: clamp(11px, 1.9vw, 13px); padding: 2px 7px; border-radius: 4px;
+    font-size: clamp(11px, 1.8vw, 13px); padding: 2px 7px; border-radius: 4px;
     border: 1px solid #5c4b8a; background: #1d1633; color: #d5b8ff;
   }
+  .diff-badge.original { color: #e2e8f0; border-color: #64748b; background: #1e293b; }
   .diff-badge.easy { color: #8effb0; border-color: #2f6e49; background: #102418; }
   .diff-badge.normal { color: #ffe27a; border-color: #6b5e29; background: #241f0e; }
   .diff-badge.hard { color: #ff7a8f; border-color: #782e3d; background: #2b1016; }
-  .diff-badge.endless { color: #78f3ff; border-color: #2b6678; background: #0d222b; }
+  .diff-badge.extra { color: #78f3ff; border-color: #2b6678; background: #0d222b; }
   .ammo-badge {
-    color: #ffe27a; font-size: clamp(12px, 2vw, 14px);
-    padding: 2px 8px; border: 1px solid #59522c; background: #1e1c10; border-radius: 4px;
+    color: #ffe27a; font-size: clamp(11px, 1.9vw, 13px);
+    padding: 2px 7px; border: 1px solid #59522c; background: #1e1c10; border-radius: 4px;
   }
   .ammo-badge.beam { color: #78f3ff; border-color: #2f646b; background: #0f2124; }
   .ammo-badge.bomb { color: #ff9a76; border-color: #6e3d2b; background: #26140e; }
   .ammo-badge.rapid { color: #ffe27a; border-color: #6b5e29; background: #241f0e; }
   .ammo-badge.empty { color: #8e82ad; border-color: #3c305c; background: #120e1f; }
+  .shield-badge {
+    font-size: clamp(11px, 1.8vw, 13px); padding: 2px 7px; border-radius: 4px;
+    border: 1px solid #3c305c; background: #120e1f; color: #8e82ad;
+  }
+  .shield-badge.ready { color: #86f7ff; border-color: #2e7080; background: #0d242b; }
+  .shield-badge.wait { color: #fbbf77; border-color: #6e4e2b; background: #24190d; }
   canvas {
     display: block; width: 100%; height: auto; aspect-ratio: 800 / 600;
     background: #05040c; border: 1px solid #483a70; image-rendering: pixelated;
@@ -46,6 +53,12 @@
     display: none; grid-template-columns: 1fr 1fr 1.15fr 1.2fr; gap: 8px;
     margin: 12px auto 0; max-width: 680px; touch-action: none;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  body.mode-original .touch-controls {
+    grid-template-columns: 1fr 1fr 1.25fr;
+  }
+  body.mode-original #specialTouchBtn {
+    display: none;
   }
   .touch-controls button {
     min-height: 64px; padding: 10px 4px; font-size: 18px;
@@ -65,36 +78,39 @@
     font-size: 13px; margin: 14px 0 12px;
   }
   .diff-row {
-    display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;
+    display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap;
     margin-bottom: 12px;
   }
   .diff-row span { color: #b2a8cc; font-size: 13px; margin-right: 4px; }
   .diff-btn {
-    padding: 6px 12px; font-size: 13px; border: 1px solid #483a70;
+    padding: 6px 10px; font-size: 12px; border: 1px solid #483a70;
     background: #141024; color: #9c91bd;
   }
+  .diff-btn.active[data-diff="original"] { border-color: #94a3b8; background: #1e293b; color: #f1f5f9; }
   .diff-btn.active[data-diff="easy"] { border-color: #4fc978; background: #143321; color: #8effb0; }
   .diff-btn.active[data-diff="normal"] { border-color: #d6b649; background: #2e260e; color: #ffe27a; }
   .diff-btn.active[data-diff="hard"] { border-color: #e6556d; background: #36131c; color: #ff8c9e; }
-  .diff-btn.active[data-diff="endless"] { border-color: #78f3ff; background: #0f2933; color: #78f3ff; }
+  .diff-btn.active[data-diff="extra"] { border-color: #78f3ff; background: #0f2933; color: #78f3ff; }
   .buttons {
-    display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+    display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
     padding-top: 12px; border-top: 1px dashed #332952;
   }
   button {
     border: 1px solid #8a73cc; background: #1e1736; color: #f2ebff;
-    padding: 9px 18px; font: inherit; cursor: pointer;
+    padding: 9px 15px; font: inherit; cursor: pointer;
   }
   button:hover { background: #33275c; }
+  #shieldBtn { border-color: #5ca8c9; background: #11222b; color: #cfefff; }
+  #shieldBtn:hover { background: #1c3947; }
   #downloadBtn { border-color: #7ab8c9; background: #12242b; color: #d6f7ff; }
   #downloadBtn:hover { background: #1e3d4a; }
   @media (pointer: coarse), (max-width: 700px) {
     .touch-controls { display: grid; }
     .wrap { width: 100vw; padding: 8px 6px 18px; }
-    .hud { padding: 7px 8px; gap: 6px; }
+    .hud { padding: 7px 8px; gap: 5px; }
     .help { font-size: 11px; margin: 10px 0 10px; }
     .buttons { margin-top: 4px; padding-top: 12px; gap: 8px; }
-    .buttons button { padding: 8px 12px; font-size: 13px; }
+    .buttons button { padding: 8px 11px; font-size: 12px; }
     canvas { width: 100%; }
   }
 </style>
@@ -108,6 +124,7 @@
     <span>HI <strong id="hi">0000</strong></span>
     <span>WAVE <strong id="wave">1</strong></span>
     <span>残機 <strong id="lives">3</strong></span>
+    <span class="shield-badge ready" id="shieldStatus">SHIELD:READY</span>
     <span class="ammo-badge beam" id="weaponStatus">NOVA Lv1 BEAM:2</span>
   </div>
   <canvas id="game" width="800" height="600" aria-label="ファンタジー防衛シューティングゲーム"></canvas>
@@ -121,15 +138,16 @@
   </div>
 
   <!-- 2. パソコン向けのボタン説明 -->
-  <div class="help">← → / A D：移動　／　SPACE：通常魔法・開始　／　X・C・Shift：NOVA　／　P：停止<br>EASY(15Wクリア) / NORMAL(18Wクリア) / HARD(無限) / ENDLESS(無限＆NOVA青天井強化)</div>
+  <div class="help">← → / A D：移動　／　SPACE：通常魔法・開始　／　X・C・Shift：NOVA　／　P：停止<br>ORIGINAL(初代風) / EASY(15W) / NORMAL(18W) / HARD(無限) / EXTRA(無限・緩やか＆NOVA∞)</div>
 
   <!-- 難易度切り替え -->
   <div class="diff-row" aria-label="難易度選択">
-    <span>難易度:</span>
+    <span>モード:</span>
+    <button type="button" class="diff-btn" data-diff="original">ORIGINAL</button>
     <button type="button" class="diff-btn" data-diff="easy">EASY</button>
     <button type="button" class="diff-btn active" data-diff="normal">NORMAL</button>
     <button type="button" class="diff-btn" data-diff="hard">HARD</button>
-    <button type="button" class="diff-btn" data-diff="endless">ENDLESS</button>
+    <button type="button" class="diff-btn" data-diff="extra">EXTRA</button>
   </div>
 
   <!-- 3. システム系ボタン（操作系と離して配置） -->
@@ -137,6 +155,7 @@
     <button id="start">START / RESTART</button>
     <button id="pause">PAUSE</button>
     <button id="sound">SOUND: ON</button>
+    <button id="shieldBtn" type="button">SHIELD: ON</button>
     <button id="downloadBtn" type="button">HTMLダウンロード</button>
   </div>
 </div>
@@ -255,6 +274,10 @@
     if (name==="dragon") {
       tone(320, 0.24, "sawtooth", 0.032, 95);
       tone(880, 0.18, "sine", 0.03, 1318.5, 0.03);
+    }
+    if (name==="shield_break") {
+      tone(880, 0.14, "sine", 0.036, 330);
+      tone(660, 0.18, "triangle", 0.032, 220, 0.03);
     }
     if (name==="boss_charge") {
       tone(220, 0.72, "sawtooth", 0.024, 740);
@@ -495,52 +518,78 @@
   ];
 
   const DIFFICULTIES = {
+    original: {
+      id: "original",
+      label: "ORIGINAL",
+      summary: "初代風・ボス/NOVA/シールド無・トーチカ4基",
+      cols: 11, rows: 5, startX: 115, gapX: 51, gapY: 38,
+      baseSpeed: 26, speedPerWave: 9, stepEvery: 0.46,
+      waveFactorDrop: 0.04, fireWaveDrop: 0.045, bulletWaveStep: 15,
+      fireIntervalMult: 1.0, bulletSpeedMult: 1.0,
+      bossHpMult: 1.0, bossSpeedMult: 1.0, bossFireMult: 1.0,
+      startLives: 3, extraLifeStep: 3000,
+      clearWave: 0, maxMagicLv: 0, novaResetOnHit: "none",
+      hasBoss: false, hasNova: false, classicBarriers: true,
+      shieldEvery: 0, shieldOnRespawn: false
+    },
     easy: {
       id: "easy",
       label: "EASY",
-      summary: "15WAVE制・被弾時NOVA維持・残機4",
+      summary: "15Wクリア・毎Wシールド・NOVA維持・残機4",
       cols: 9, rows: 4, startX: 165, gapX: 54, gapY: 40,
       baseSpeed: 20, speedPerWave: 7, stepEvery: 0.56,
+      waveFactorDrop: 0.04, fireWaveDrop: 0.045, bulletWaveStep: 15,
       fireIntervalMult: 1.32, bulletSpeedMult: 0.82,
       bossHpMult: 0.85, bossSpeedMult: 0.92, bossFireMult: 1.08,
       startLives: 4, extraLifeStep: 2500,
-      clearWave: 15, maxMagicLv: 5, novaResetOnHit: "none"
+      clearWave: 15, maxMagicLv: 5, novaResetOnHit: "none",
+      hasBoss: true, hasNova: true, classicBarriers: false,
+      shieldEvery: 1, shieldOnRespawn: true
     },
     normal: {
       id: "normal",
       label: "NORMAL",
-      summary: "18WAVE制・被弾時NOVA Lv-1・残機3",
+      summary: "18Wクリア・2W毎シールド・被弾時NOVA Lv-1",
       cols: 11, rows: 5, startX: 115, gapX: 51, gapY: 38,
       baseSpeed: 26, speedPerWave: 9, stepEvery: 0.46,
+      waveFactorDrop: 0.04, fireWaveDrop: 0.045, bulletWaveStep: 15,
       fireIntervalMult: 1.0, bulletSpeedMult: 1.0,
       bossHpMult: 1.0, bossSpeedMult: 1.0, bossFireMult: 1.0,
       startLives: 3, extraLifeStep: 3000,
-      clearWave: 18, maxMagicLv: 5, novaResetOnHit: "step"
+      clearWave: 18, maxMagicLv: 5, novaResetOnHit: "step",
+      hasBoss: true, hasNova: true, classicBarriers: false,
+      shieldEvery: 2, shieldOnRespawn: false
     },
     hard: {
       id: "hard",
       label: "HARD",
-      summary: "無限WAVE・高速弾幕・被弾時NOVA Lv1リセット",
+      summary: "無限W・シールド無・被弾時NOVA Lv1リセット",
       cols: 12, rows: 5, startX: 118, gapX: 46, gapY: 36,
       baseSpeed: 34, speedPerWave: 11, stepEvery: 0.36,
+      waveFactorDrop: 0.04, fireWaveDrop: 0.045, bulletWaveStep: 15,
       fireIntervalMult: 0.74, bulletSpeedMult: 1.22,
       bossHpMult: 1.25, bossSpeedMult: 1.15, bossFireMult: 0.82,
       startLives: 3, extraLifeStep: 3500,
-      clearWave: 0, maxMagicLv: 5, novaResetOnHit: "full"
+      clearWave: 0, maxMagicLv: 5, novaResetOnHit: "full",
+      hasBoss: true, hasNova: true, classicBarriers: false,
+      shieldEvery: 0, shieldOnRespawn: false
     },
-    endless: {
-      id: "endless",
-      label: "ENDLESS",
-      summary: "無限WAVE・NOVA限界突破(Lv∞)・被弾時Lv-1",
-      cols: 11, rows: 5, startX: 115, gapX: 51, gapY: 38,
-      baseSpeed: 28, speedPerWave: 9.5, stepEvery: 0.44,
-      fireIntervalMult: 0.92, bulletSpeedMult: 1.06,
-      bossHpMult: 1.08, bossSpeedMult: 1.05, bossFireMult: 0.94,
-      startLives: 3, extraLifeStep: 3200,
-      clearWave: 0, maxMagicLv: Infinity, novaResetOnHit: "step"
+    extra: {
+      id: "extra",
+      label: "EXTRA",
+      summary: "無限W・低難度から緩やか上昇・3W毎シールド・NOVA∞",
+      cols: 10, rows: 4, startX: 145, gapX: 52, gapY: 40,
+      baseSpeed: 21, speedPerWave: 5.5, stepEvery: 0.52,
+      waveFactorDrop: 0.024, fireWaveDrop: 0.025, bulletWaveStep: 10,
+      fireIntervalMult: 1.22, bulletSpeedMult: 0.88,
+      bossHpMult: 0.90, bossSpeedMult: 0.94, bossFireMult: 1.05,
+      startLives: 3, extraLifeStep: 3000,
+      clearWave: 0, maxMagicLv: Infinity, novaResetOnHit: "step",
+      hasBoss: true, hasNova: true, classicBarriers: false,
+      shieldEvery: 3, shieldOnRespawn: false
     }
   };
-  const DIFF_ORDER = ["easy", "normal", "hard", "endless"];
+  const DIFF_ORDER = ["original", "easy", "normal", "hard", "extra"];
 
   const BOSS_NAMES = [
     "ABYSS OVERLORD",
@@ -555,10 +604,15 @@
   function getDiff() { return DIFFICULTIES[difficulty]; }
   function getHiKey() { return "md_hi_" + difficulty; }
   function getBossGuardCount(d, bossLevel) {
-    if (d.id === "easy") return 0;
-    if (d.id === "normal" || d.id === "endless") return bossLevel >= 2 ? 5 : 0;
+    if (!d.hasBoss || d.id === "easy") return 0;
+    if (d.id === "normal") return bossLevel >= 2 ? 5 : 0;
+    if (d.id === "extra") return bossLevel >= 3 ? 4 : 0;
     return 7;
   }
+
+  let shieldEnabled = true;
+  let shieldReady = true;
+  let shieldCooldown = 0;
 
   let score = 0, hi = Number(localStorage.getItem(getHiKey()) || 0);
   let nextExtraLifeScore = getDiff().extraLifeStep;
@@ -579,10 +633,46 @@
 
   for (let i = 0; i < 75; i++) stars.push({x: Math.random()*W, y: Math.random()*H, s: Math.random()<.8?1:2});
 
+  function syncShieldForWaveStart(isNewGame = false) {
+    const d = getDiff();
+    if (!shieldEnabled || d.shieldEvery <= 0) {
+      shieldReady = false;
+      shieldCooldown = 0;
+      return;
+    }
+    if (isNewGame) {
+      shieldReady = true;
+      shieldCooldown = 0;
+      return;
+    }
+    if (!shieldReady) {
+      if (shieldCooldown > 0) shieldCooldown--;
+      if (shieldCooldown <= 0) {
+        shieldReady = true;
+        addFloatingText(player ? player.x + player.w / 2 : W / 2, (player ? player.y : H - 62) - 18, "SHIELD RECHARGED!", "#86f7ff");
+      }
+    }
+  }
+  function setShieldEnabled(on) {
+    shieldEnabled = on;
+    $("shieldBtn").textContent = "SHIELD: " + (on ? "ON" : "OFF");
+    const d = getDiff();
+    if (!on || d.shieldEvery <= 0) {
+      shieldReady = false;
+    } else if (state === "title") {
+      shieldReady = true;
+      shieldCooldown = 0;
+    } else if (shieldCooldown <= 0) {
+      shieldReady = true;
+    }
+    updateHud();
+  }
+
   function setDifficulty(newDiff, allowMidGameReset = false) {
     if (!DIFFICULTIES[newDiff]) return;
     if (difficulty === newDiff && !allowMidGameReset) return;
     difficulty = newDiff;
+    const d = getDiff();
     hi = Number(localStorage.getItem(getHiKey()) || 0);
     document.querySelectorAll("[data-diff]").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.diff === difficulty);
@@ -595,17 +685,22 @@
       score = 0;
       wave = 1;
       loopCount = 1;
-      lives = getDiff().startLives;
-      nextExtraLifeScore = getDiff().extraLifeStep;
-      magicLevel = 1;
-      weapon = { id: "beam", label: "BEAM", ammo: 2, color: "#78f3ff" };
+      lives = d.startLives;
+      nextExtraLifeScore = d.extraLifeStep;
+      magicLevel = d.hasNova ? 1 : 0;
+      weapon = d.hasNova ? { id: "beam", label: "BEAM", ammo: 2, color: "#78f3ff" } : null;
       roulette = null;
       waveClearInfo = null;
+      syncShieldForWaveStart(true);
       player = newPlayer();
       makeWave();
       state = "title";
     } else if (state === "title") {
-      lives = getDiff().startLives;
+      lives = d.startLives;
+      magicLevel = d.hasNova ? 1 : 0;
+      weapon = d.hasNova ? { id: "beam", label: "BEAM", ammo: 2, color: "#78f3ff" } : null;
+      syncShieldForWaveStart(true);
+      player = newPlayer();
       makeWave();
     }
     updateHud();
@@ -617,7 +712,39 @@
   }
 
   function newPlayer() {
-    return { x: W/2-24, y: H-62, w: 48, h: 24, speed: 430, cooldown: 0, specialCooldown: 0 };
+    const d = getDiff();
+    return {
+      x: W / 2 - 24,
+      y: H - 62,
+      w: 48,
+      h: 24,
+      speed: d.hasNova ? 430 : 380,
+      cooldown: 0,
+      specialCooldown: 0
+    };
+  }
+  function makeClassicBarriers() {
+    const out = [];
+    const pattern = [
+      "00111111111100",
+      "01111111111110",
+      "11111111111111",
+      "11111111111111",
+      "11111111111111",
+      "11111111111111",
+      "11110000001111",
+      "11100000000111"
+    ];
+    for (const bx of [115, 295, 475, 655]) {
+      for (let r = 0; r < pattern.length; r++) {
+        for (let c = 0; c < pattern[r].length; c++) {
+          if (pattern[r][c] === "1") {
+            out.push({ x: bx + c * 5, y: 455 + r * 5, hp: 2 });
+          }
+        }
+      }
+    }
+    return out;
   }
   function makeBossBarriers() {
     const d = getDiff();
@@ -636,7 +763,7 @@
       xs = [175, 545];
       startY = 484;
       cellHp = 3;
-    } else if (d.id === "normal" || d.id === "endless") {
+    } else if (d.id === "normal" || d.id === "extra") {
       pattern = [
         "001111111100",
         "011111111110",
@@ -765,7 +892,7 @@
     boss = null;
     bossBeam = null;
     bossBombs = [];
-    barriers = [];
+    barriers = d.classicBarriers ? makeClassicBarriers() : [];
     shockwaves = [];
     enemies = [];
     for (let r = 0; r < d.rows; r++) {
@@ -855,8 +982,9 @@
     wave = 1;
     loopCount = 1;
     lives = d.startLives;
-    magicLevel = 1;
-    weapon = { id: "beam", label: "BEAM", ammo: 2, color: "#78f3ff" };
+    magicLevel = d.hasNova ? 1 : 0;
+    weapon = d.hasNova ? { id: "beam", label: "BEAM", ammo: 2, color: "#78f3ff" } : null;
+    syncShieldForWaveStart(true);
     roulette = null;
     waveClearInfo = null; bossWarningTimer = 0; waveClearLockTimer = 0; clearLockTimer = 0; clearChoice = 0;
     musicStep = 0;
@@ -872,6 +1000,7 @@
   }
   function updateHud() {
     const d = getDiff();
+    document.body.classList.toggle("mode-original", !d.hasNova);
     $("score").textContent = String(score).padStart(4,"0");
     $("hi").textContent = String(hi).padStart(4,"0");
     $("wave").textContent = loopCount > 1 ? `${wave} (L${loopCount})` : wave;
@@ -881,10 +1010,33 @@
     diffBadge.textContent = d.label;
     diffBadge.className = "diff-badge " + d.id;
 
+    const shieldBadge = $("shieldStatus");
+    shieldBadge.className = "shield-badge";
+    if (!shieldEnabled) {
+      shieldBadge.textContent = "SHIELD:OFF";
+    } else if (d.shieldEvery <= 0) {
+      shieldBadge.textContent = "SHIELD:NONE";
+    } else if (shieldReady) {
+      shieldBadge.textContent = "SHIELD:READY";
+      shieldBadge.classList.add("ready");
+    } else {
+      shieldBadge.textContent = `SHIELD:${shieldCooldown}W`;
+      shieldBadge.classList.add("wait");
+    }
+
     const badge = $("weaponStatus");
     const spBtn = $("specialTouchBtn");
     badge.className = "ammo-badge";
-    if (weapon && weapon.ammo > 0) {
+    if (!d.hasNova) {
+      badge.textContent = "CLASSIC";
+      badge.classList.add("empty");
+      if (spBtn) {
+        spBtn.textContent = "---";
+        spBtn.classList.add("empty");
+        spBtn.style.borderColor = "";
+        spBtn.style.color = "";
+      }
+    } else if (weapon && weapon.ammo > 0) {
       badge.textContent = `NOVA Lv${magicLevel} ${weapon.label}:${weapon.ammo}`;
       badge.classList.add(weapon.id);
       if (spBtn) {
@@ -949,6 +1101,7 @@
     return leveledUp;
   }
   function startDragonRoulette(dx, dy) {
+    if (!getDiff().hasNova) return;
     if (state === "roulette" || state === "wave_clear" || state === "game_clear") return;
     stopMusic();
     stopBossHum();
@@ -1064,15 +1217,31 @@
   function loseLife() {
     if (invulnerable > 0 || state !== "playing") return;
     const d = getDiff();
+    if (shieldEnabled && d.shieldEvery > 0 && shieldReady) {
+      shieldReady = false;
+      shieldCooldown = d.shieldEvery;
+      invulnerable = 1.45;
+      shakeTimer = 0.25;
+      flashTimer = 0.14;
+      sfx("shield_break");
+      spawnShockwave(player.x + player.w / 2, player.y + player.h / 2, 48, "#86f7ff");
+      spawnExplosion(player.x + player.w / 2, player.y + player.h / 2, "#86f7ff", 16, false);
+      addFloatingText(player.x + player.w / 2, player.y - 22, "SHIELD BROKEN!", "#86f7ff");
+      updateHud();
+      return;
+    }
+
     waveHitsTaken++;
     lives--;
     let novaDropped = false;
-    if (d.novaResetOnHit === "full" && magicLevel > 1) {
-      magicLevel = 1;
-      novaDropped = true;
-    } else if (d.novaResetOnHit === "step" && magicLevel > 1) {
-      magicLevel--;
-      novaDropped = true;
+    if (d.hasNova) {
+      if (d.novaResetOnHit === "full" && magicLevel > 1) {
+        magicLevel = 1;
+        novaDropped = true;
+      } else if (d.novaResetOnHit === "step" && magicLevel > 1) {
+        magicLevel--;
+        novaDropped = true;
+      }
     }
     updateHud(); sfx("hit");
     stopMusic();
@@ -1147,6 +1316,7 @@
   }
   function confirmGameClearChoice() {
     if (state !== "game_clear" || clearLockTimer > 0) return;
+    const d = getDiff();
     if (clearChoice === 0) {
       loopCount++;
       wave = 1;
@@ -1155,6 +1325,7 @@
       player = newPlayer();
       player.cooldown = 0.16;
       invulnerable = 1.6;
+      syncShieldForWaveStart(false);
       makeWave();
       state = "playing";
       updateHud();
@@ -1167,10 +1338,11 @@
       score = 0;
       wave = 1;
       loopCount = 1;
-      lives = getDiff().startLives;
-      nextExtraLifeScore = getDiff().extraLifeStep;
-      magicLevel = 1;
-      weapon = { id: "beam", label: "BEAM", ammo: 2, color: "#78f3ff" };
+      lives = d.startLives;
+      nextExtraLifeScore = d.extraLifeStep;
+      magicLevel = d.hasNova ? 1 : 0;
+      weapon = d.hasNova ? { id: "beam", label: "BEAM", ammo: 2, color: "#78f3ff" } : null;
+      syncShieldForWaveStart(true);
       player = newPlayer();
       makeWave();
       state = "title";
@@ -1193,9 +1365,10 @@
     player = newPlayer();
     player.cooldown = 0.16;
     invulnerable = 1.6;
+    syncShieldForWaveStart(false);
     updateHud();
 
-    if (wave % 3 === 0) {
+    if (d.hasBoss && wave % 3 === 0) {
       makeBossWave();
       bossWarningTimer = 2.35;
       shakeTimer = 0.45;
@@ -1330,7 +1503,7 @@
       dragon = null;
       stopBossHum();
       addScore(pts, dx, dy);
-      if (state === "playing") startDragonRoulette(dx, dy);
+      if (state === "playing" && getDiff().hasNova) startDragonRoulette(dx, dy);
     }
 
     if (hitAny) waveShotsHit++;
@@ -1384,13 +1557,14 @@
       dragon = null;
       stopBossHum();
       addScore(pts, dx, dy);
-      if (state === "playing") startDragonRoulette(dx, dy);
+      if (state === "playing" && getDiff().hasNova) startDragonRoulette(dx, dy);
     }
 
     if (hitAny) waveShotsHit++;
   }
   function shootNormal() {
     if (player.cooldown > 0) return;
+    const d = getDiff();
     if (bullets.filter(b => b.kind === "normal").length < 1) {
       waveShotsFired++;
       bullets.push({
@@ -1399,14 +1573,15 @@
         w: 3,
         h: 15,
         vx: 0,
-        vy: -900,
+        vy: d.hasNova ? -900 : -820,
         kind: "normal"
       });
       sfx("shot");
-      player.cooldown = 0.22;
+      player.cooldown = d.hasNova ? 0.22 : 0.24;
     }
   }
   function shootSpecial() {
+    if (!getDiff().hasNova) return;
     if (player.specialCooldown > 0 || !weapon || weapon.ammo <= 0) return;
     const lv = magicLevel;
 
@@ -1466,10 +1641,16 @@
   }
   function resumeFromHit(triggerAction) {
     if (state !== "hit_wait") return;
+    const d = getDiff();
     state = "playing";
     invulnerable = 2.0;
     player.cooldown = 0.18;
     player.specialCooldown = 0.18;
+    if (shieldEnabled && d.shieldOnRespawn) {
+      shieldReady = true;
+      shieldCooldown = 0;
+    }
+    updateHud();
     if (triggerAction === "fire") {
       keys.Space = false;
       fireLockedUntilRelease = true;
@@ -1866,7 +2047,7 @@
 
     if (alive.length) {
       const lateBoost = boss ? 1.0 : getLateGameBoost(alive.length, formation.total);
-      const waveFactor = boss ? 1.0 : Math.max(0.45, 1-(wave-1)*0.04);
+      const waveFactor = boss ? 1.0 : Math.max(0.45, 1 - (wave - 1) * d.waveFactorDrop);
       const pace = Math.max(0.045, formation.stepEvery * lateBoost * waveFactor);
 
       formation.stepClock += dt;
@@ -1886,6 +2067,16 @@
           for (const e of alive) e.x += formation.dir * stepDist;
         }
         for (const e of alive) e.frame ^= 1;
+
+        if (d.classicBarriers && barriers.length) {
+          for (const e of alive) {
+            for (const s of barriers) {
+              if (s.hp > 0 && e.x < s.x + 5 && e.x + e.w > s.x && e.y < s.y + 5 && e.y + e.h > s.y) {
+                s.hp = 0;
+              }
+            }
+          }
+        }
       }
 
       enemyFireTimer -= dt;
@@ -1900,12 +2091,12 @@
           const endgameBulletBoost = !boss ? (alive.length <= 5 ? 45 : (alive.length <= 12 ? 25 : 0)) : 0;
           enemyBullets.push({
             x: e.x + 14, y: e.y + 20, w: 4, h: 13, vx: 0,
-            vy: Math.min(480, (195 + (wave - 1) * 15 + endgameBulletBoost) * d.bulletSpeedMult)
+            vy: Math.min(480, (195 + (wave - 1) * d.bulletWaveStep + endgameBulletBoost) * d.bulletSpeedMult)
           });
           waveEnemyShots++;
         }
         const endgameCadence = !boss && alive.length <= 5 ? 0.68 : 1.0;
-        const baseInterval = boss ? (1.35 * d.fireIntervalMult) : Math.max(0.28, (1.0 - (wave - 1) * 0.045) * d.fireIntervalMult);
+        const baseInterval = boss ? (1.35 * d.fireIntervalMult) : Math.max(0.28, (1.0 - (wave - 1) * d.fireWaveDrop) * d.fireIntervalMult);
         enemyFireTimer = baseInterval * endgameCadence * (0.7 + Math.random() * 0.7);
       }
     }
@@ -1974,7 +2165,7 @@
           stopBossHum();
           addScore(pts, dx, dy);
           sfx("dragon");
-          startDragonRoulette(dx, dy);
+          if (d.hasNova) startDragonRoulette(dx, dy);
         }
       }
       if (!b.dead && barriers.length) {
@@ -2225,6 +2416,7 @@
     ctx.fillText(cur.desc, W/2, by + 206);
   }
   function draw() {
+    const d = getDiff();
     ctx.save();
     if (shakeTimer > 0) {
       const mag = shakeTimer * 16;
@@ -2237,7 +2429,9 @@
     ctx.fillStyle="#7863b8"; ctx.fillRect(28,558,W-56,2);
 
     for (const s of barriers) {
-      ctx.fillStyle = s.hp >= 3 ? "#a6ceff" : (s.hp === 2 ? "#78a8ff" : "#445a9e");
+      ctx.fillStyle = d.classicBarriers
+        ? (s.hp === 2 ? "#65d66b" : "#397d43")
+        : (s.hp >= 3 ? "#a6ceff" : (s.hp === 2 ? "#78a8ff" : "#445a9e"));
       ctx.fillRect(s.x, s.y, 5, 5);
     }
     for (const e of enemies) if (e.alive) {
@@ -2355,8 +2549,23 @@
     if (player && state !== "player_hit" && state !== "over" && state !== "boss_warning" && state !== "game_clear") {
       const blink = state === "hit_wait" || invulnerable > 0;
       if (!blink || Math.floor(performance.now()/110)%2===0) {
-        const mageColor = (weapon && weapon.ammo > 0) ? weapon.color : "#c8a8ff";
+        const mageColor = (d.hasNova && weapon && weapon.ammo > 0) ? weapon.color : (d.hasNova ? "#c8a8ff" : "#78e7a0");
         pixelSprite(SPRITES.player,player.x,player.y,3, mageColor);
+      }
+      if (shieldEnabled && d.shieldEvery > 0 && shieldReady) {
+        const pulse = 0.55 + 0.35 * Math.sin(performance.now() * 0.008);
+        ctx.save();
+        ctx.strokeStyle = `rgba(134, 247, 255, ${pulse})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(player.x + player.w / 2, player.y + player.h / 2 + 5, 31, Math.PI * 1.04, Math.PI * 1.96);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(220, 253, 255, ${pulse * 0.6})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(player.x + player.w / 2, player.y + player.h / 2 + 5, 27, Math.PI * 1.08, Math.PI * 1.92);
+        ctx.stroke();
+        ctx.restore();
       }
     }
     for (const b of bullets) {
@@ -2447,7 +2656,7 @@
       ctx.fillText("DEFENDER DOWN!", W/2, 262);
       ctx.fillStyle = "#efeaff";
       ctx.font = "17px Consolas, monospace";
-      ctx.fillText("PRESS MOVE / FIRE / NOVA TO CONTINUE", W/2, 305);
+      ctx.fillText(d.hasNova ? "PRESS MOVE / FIRE / NOVA TO CONTINUE" : "PRESS MOVE OR FIRE TO CONTINUE", W/2, 305);
     } else if (state!=="playing" && state!=="player_hit") {
       ctx.fillStyle="rgba(0,0,0,.68)"; ctx.fillRect(0,0,W,H);
       ctx.textAlign="center";
@@ -2457,10 +2666,9 @@
       ctx.fillText(title,W/2,240);
       ctx.fillStyle="#efeaff"; ctx.font="18px Consolas, monospace";
       if (state==="title") {
-        const d = getDiff();
-        ctx.fillStyle = d.id === "easy" ? "#8effb0" : (d.id === "hard" ? "#ff8c9e" : (d.id === "endless" ? "#78f3ff" : "#ffe27a"));
+        ctx.fillStyle = d.id === "original" ? "#e2e8f0" : (d.id === "easy" ? "#8effb0" : (d.id === "hard" ? "#ff8c9e" : (d.id === "extra" ? "#78f3ff" : "#ffe27a")));
         ctx.font = "bold 20px Consolas, monospace";
-        ctx.fillText(`◀  DIFFICULTY: ${d.label}  ▶`, W/2, 286);
+        ctx.fillText(`◀  MODE: ${d.label}  ▶`, W/2, 286);
         ctx.fillStyle = "#b2a8cc";
         ctx.font = "15px Consolas, monospace";
         ctx.fillText(d.summary, W/2, 314);
@@ -2468,7 +2676,7 @@
         ctx.font = "18px Consolas, monospace";
         ctx.fillText("PRESS FIRE / SPACE / ENTER", W/2, 356);
       } else if (state==="over") {
-        ctx.fillText(`SCORE  ${String(score).padStart(4,"0")}  [${getDiff().label}]`,W/2,292);
+        ctx.fillText(`SCORE  ${String(score).padStart(4,"0")}  [${d.label}]`,W/2,292);
         ctx.fillText("PRESS FIRE OR ENTER TO PLAY AGAIN",W/2,336);
       } else ctx.fillText("PRESS P OR RESUME",W/2,300);
     }
@@ -2504,10 +2712,11 @@
     if (state === "title" && !e.repeat) {
       if (isLeftKey) { cycleDifficulty(-1); return; }
       if (isRightKey) { cycleDifficulty(1); return; }
-      if (e.key === "1") { setDifficulty("easy", false); return; }
-      if (e.key === "2") { setDifficulty("normal", false); return; }
-      if (e.key === "3") { setDifficulty("hard", false); return; }
-      if (e.key === "4") { setDifficulty("endless", false); return; }
+      if (e.key === "1") { setDifficulty("original", false); return; }
+      if (e.key === "2") { setDifficulty("easy", false); return; }
+      if (e.key === "3") { setDifficulty("normal", false); return; }
+      if (e.key === "4") { setDifficulty("hard", false); return; }
+      if (e.key === "5") { setDifficulty("extra", false); return; }
     }
 
     if (state === "wave_clear" && waveClearLockTimer <= 0 && !e.repeat && (isFireKey || e.code === "Enter")) {
@@ -2637,8 +2846,11 @@
   $("start").addEventListener("click",reset);
   $("pause").addEventListener("click",togglePause);
   $("sound").addEventListener("click",()=>setSound(!soundEnabled));
+  $("shieldBtn").addEventListener("click",()=>setShieldEnabled(!shieldEnabled));
   $("downloadBtn").addEventListener("click", () => {
     const clone = document.documentElement.cloneNode(true);
+    const bodyEl = clone.querySelector("body");
+    if (bodyEl) bodyEl.classList.remove("mode-original");
     const q = id => clone.querySelector("#" + id);
     if (q("score")) q("score").textContent = "0000";
     if (q("hi")) q("hi").textContent = "0000";
@@ -2647,6 +2859,10 @@
     if (q("diffBadge")) {
       q("diffBadge").textContent = "NORMAL";
       q("diffBadge").className = "diff-badge normal";
+    }
+    if (q("shieldStatus")) {
+      q("shieldStatus").textContent = "SHIELD:READY";
+      q("shieldStatus").className = "shield-badge ready";
     }
     if (q("weaponStatus")) {
       q("weaponStatus").textContent = "NOVA Lv1 BEAM:2";
@@ -2662,6 +2878,7 @@
     });
     if (q("pause")) q("pause").textContent = "PAUSE";
     if (q("sound")) q("sound").textContent = "SOUND: ON";
+    if (q("shieldBtn")) q("shieldBtn").textContent = "SHIELD: ON";
     const source = "<!doctype html>\n" + clone.outerHTML;
     const blob = new Blob([source], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
