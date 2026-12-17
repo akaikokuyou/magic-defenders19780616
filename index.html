@@ -16,39 +16,65 @@
   .wrap { width: min(96vw, 900px); padding: 18px 12px 24px; }
   h1 { margin: 0 0 10px; text-align: center; font-size: clamp(20px, 4vw, 30px); letter-spacing: .12em; color: #f4d57b; }
   .hud {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     padding: 10px 14px; border: 1px solid #483a70; border-bottom: 0;
-    background: #141024; font-size: clamp(13px, 2.4vw, 17px);
+    background: #141024; font-size: clamp(12px, 2.2vw, 16px);
   }
   .hud strong { color: #d5b8ff; font-weight: normal; }
+  .diff-badge {
+    font-size: clamp(11px, 1.9vw, 13px); padding: 2px 7px; border-radius: 4px;
+    border: 1px solid #5c4b8a; background: #1d1633; color: #d5b8ff;
+  }
+  .diff-badge.easy { color: #8effb0; border-color: #2f6e49; background: #102418; }
+  .diff-badge.normal { color: #ffe27a; border-color: #6b5e29; background: #241f0e; }
+  .diff-badge.hard { color: #ff7a8f; border-color: #782e3d; background: #2b1016; }
   .ammo-badge {
-    color: #ffe27a; font-size: clamp(12px, 2.1vw, 15px);
+    color: #ffe27a; font-size: clamp(12px, 2vw, 14px);
     padding: 2px 8px; border: 1px solid #59522c; background: #1e1c10; border-radius: 4px;
   }
   .ammo-badge.beam { color: #78f3ff; border-color: #2f646b; background: #0f2124; }
   .ammo-badge.bomb { color: #ff9a76; border-color: #6e3d2b; background: #26140e; }
   .ammo-badge.rapid { color: #ffe27a; border-color: #6b5e29; background: #241f0e; }
+  .ammo-badge.empty { color: #8e82ad; border-color: #3c305c; background: #120e1f; }
   canvas {
     display: block; width: 100%; height: auto; aspect-ratio: 800 / 600;
     background: #05040c; border: 1px solid #483a70; image-rendering: pixelated;
     box-shadow: 0 0 28px #26194a88;
   }
   .touch-controls {
-    display: none; grid-template-columns: 1fr 1fr 1.25fr; gap: 10px;
-    margin: 12px auto 0; max-width: 620px; touch-action: none;
+    display: none; grid-template-columns: 1fr 1fr 1.15fr 1.15fr; gap: 8px;
+    margin: 12px auto 0; max-width: 680px; touch-action: none;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
   .touch-controls button {
-    min-height: 64px; padding: 12px 8px; font-size: 20px;
+    min-height: 64px; padding: 10px 6px; font-size: 18px;
     border-radius: 8px; touch-action: none;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
   }
   .touch-controls button:active { background: #4c3b7a; transform: translateY(1px); }
+  #specialTouchBtn {
+    border-color: #78f3ff; background: #10242c; color: #c7faff; font-size: 15px; font-weight: bold;
+  }
+  #specialTouchBtn.empty {
+    border-color: #463a66; background: #151122; color: #6e648a;
+  }
   .help {
     text-align: center; color: #b2a8cc; line-height: 1.7;
-    font-size: 13px; margin: 14px 0 16px;
+    font-size: 13px; margin: 14px 0 12px;
   }
+  .diff-row {
+    display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .diff-row span { color: #b2a8cc; font-size: 13px; margin-right: 4px; }
+  .diff-btn {
+    padding: 6px 14px; font-size: 13px; border: 1px solid #483a70;
+    background: #141024; color: #9c91bd;
+  }
+  .diff-btn.active[data-diff="easy"] { border-color: #4fc978; background: #143321; color: #8effb0; }
+  .diff-btn.active[data-diff="normal"] { border-color: #d6b649; background: #2e260e; color: #ffe27a; }
+  .diff-btn.active[data-diff="hard"] { border-color: #e6556d; background: #36131c; color: #ff8c9e; }
   .buttons {
     display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
     padding-top: 12px; border-top: 1px dashed #332952;
@@ -64,7 +90,7 @@
     .touch-controls { display: grid; }
     .wrap { width: 100vw; padding: 8px 6px 18px; }
     .hud { padding: 7px 8px; gap: 6px; }
-    .help { font-size: 11px; margin: 10px 0 12px; }
+    .help { font-size: 11px; margin: 10px 0 10px; }
     .buttons { margin-top: 4px; padding-top: 12px; gap: 8px; }
     .buttons button { padding: 8px 12px; font-size: 13px; }
     canvas { width: 100%; }
@@ -75,11 +101,12 @@
 <div class="wrap">
   <h1>MAGIC DEFENDERS</h1>
   <div class="hud">
+    <span class="diff-badge normal" id="diffBadge">NORMAL</span>
     <span>SCORE <strong id="score">0000</strong></span>
-    <span>HI-SCORE <strong id="hi">0000</strong></span>
+    <span>HI <strong id="hi">0000</strong></span>
     <span>WAVE <strong id="wave">1</strong></span>
     <span>残機 <strong id="lives">3</strong></span>
-    <span class="ammo-badge" id="weaponStatus">NORMAL</span>
+    <span class="ammo-badge beam" id="weaponStatus">龍砲Lv1 BEAM:2</span>
   </div>
   <canvas id="game" width="800" height="600" aria-label="ファンタジー防衛シューティングゲーム"></canvas>
 
@@ -87,11 +114,20 @@
   <div class="touch-controls" aria-label="スマホ用操作">
     <button type="button" data-control="left" aria-label="左へ移動">◀</button>
     <button type="button" data-control="right" aria-label="右へ移動">▶</button>
-    <button type="button" data-control="fire" aria-label="発射">FIRE</button>
+    <button type="button" data-control="fire" aria-label="通常魔法発射">FIRE</button>
+    <button type="button" data-control="special" id="specialTouchBtn" aria-label="ドラゴン砲発射">龍砲 2</button>
   </div>
 
   <!-- 2. パソコン向けのボタン説明 -->
-  <div class="help">← → / A D：移動　／　SPACE：魔法発射・開始　／　P：一時停止　／　ENTER：開始・リスタート<br>ドラゴン撃破で武器ルーレット（BEAM 4発 / BOMB 3発 / RAPID 30発）　／　3WAVEごとに進化するBOSS＋魔法防壁出現！</div>
+  <div class="help">← → / A D：移動　／　SPACE：通常弾・開始　／　X・C・Shift：ドラゴン砲　／　P：停止<br>ドラゴン撃破でストック追加＆ドラゴン砲が3段階（Lv.1→Lv.3）までパワーアップ！</div>
+
+  <!-- 難易度切り替え -->
+  <div class="diff-row" aria-label="難易度選択">
+    <span>難易度:</span>
+    <button type="button" class="diff-btn" data-diff="easy">EASY</button>
+    <button type="button" class="diff-btn active" data-diff="normal">NORMAL</button>
+    <button type="button" class="diff-btn" data-diff="hard">HARD</button>
+  </div>
 
   <!-- 3. システム系ボタン（操作系と離して配置） -->
   <div class="buttons">
@@ -111,15 +147,17 @@
   const $ = id => document.getElementById(id);
   const keys = Object.create(null);
   let fireLockedUntilRelease = false;
+  let specialLockedUntilRelease = false;
 
   function clearKeys(lockIfHeld = false) {
     const wasFireHeld = Boolean(keys.Space);
+    const wasSpecialHeld = Boolean(keys.Special);
     for (const k in keys) keys[k] = false;
-    if (lockIfHeld && wasFireHeld) {
-      fireLockedUntilRelease = true;
-    } else if (!lockIfHeld) {
-      fireLockedUntilRelease = false;
-    }
+    if (lockIfHeld && wasFireHeld) fireLockedUntilRelease = true;
+    else if (!lockIfHeld) fireLockedUntilRelease = false;
+
+    if (lockIfHeld && wasSpecialHeld) specialLockedUntilRelease = true;
+    else if (!lockIfHeld) specialLockedUntilRelease = false;
   }
 
   let audioCtx = null, soundEnabled = true, musicTimer = null, musicStep = 0;
@@ -419,25 +457,62 @@
     {
       id: "beam",
       label: "BEAM",
-      desc: "防壁を貫通する極太魔導レーザー",
+      desc: "防壁貫通！Lvで極太＆高威力化",
       ammo: 4,
+      maxAmmo: 12,
       color: "#78f3ff"
     },
     {
       id: "bomb",
       label: "BOMB",
-      desc: "着弾地点の周囲を一掃する爆裂魔法",
+      desc: "着弾大爆発！Lvで爆風範囲＆威力拡大",
       ammo: 3,
+      maxAmmo: 9,
       color: "#ff9a76"
     },
     {
       id: "rapid",
       label: "RAPID",
-      desc: "高速3連射の魔法弾幕",
-      ammo: 30,
+      desc: "高速連射！Lvで2連→3WAY弾幕に進化",
+      ammo: 25,
+      maxAmmo: 80,
       color: "#ffe27a"
     }
   ];
+
+  const DIFFICULTIES = {
+    easy: {
+      id: "easy",
+      label: "EASY",
+      summary: "敵36体・遅め・残機4",
+      cols: 9, rows: 4, startX: 165, gapX: 54, gapY: 40,
+      baseSpeed: 20, speedPerWave: 7, stepEvery: 0.56,
+      fireIntervalMult: 1.32, bulletSpeedMult: 0.82,
+      bossHpMult: 0.8, bossSpeedMult: 0.86, bossFireMult: 1.22,
+      startLives: 4, extraLifeStep: 2500
+    },
+    normal: {
+      id: "normal",
+      label: "NORMAL",
+      summary: "敵55体・標準・残機3",
+      cols: 11, rows: 5, startX: 115, gapX: 51, gapY: 38,
+      baseSpeed: 26, speedPerWave: 9, stepEvery: 0.46,
+      fireIntervalMult: 1.0, bulletSpeedMult: 1.0,
+      bossHpMult: 1.0, bossSpeedMult: 1.0, bossFireMult: 1.0,
+      startLives: 3, extraLifeStep: 3000
+    },
+    hard: {
+      id: "hard",
+      label: "HARD",
+      summary: "敵60体・高速弾幕・残機3",
+      cols: 12, rows: 5, startX: 118, gapX: 46, gapY: 36,
+      baseSpeed: 34, speedPerWave: 11, stepEvery: 0.36,
+      fireIntervalMult: 0.74, bulletSpeedMult: 1.22,
+      bossHpMult: 1.3, bossSpeedMult: 1.15, bossFireMult: 0.82,
+      startLives: 3, extraLifeStep: 3500
+    }
+  };
+  const DIFF_ORDER = ["easy", "normal", "hard"];
 
   const BOSS_NAMES = [
     "ABYSS OVERLORD",
@@ -446,11 +521,15 @@
     "OMEGA DEMON KING"
   ];
 
-  const EXTRA_LIFE_STEP = 3000;
-  let score = 0, hi = Number(localStorage.getItem("md_hi") || 0);
-  let nextExtraLifeScore = EXTRA_LIFE_STEP;
-  let wave = 1, lives = 3, state = "title";
-  let weapon = null;
+  let difficulty = "normal";
+  function getDiff() { return DIFFICULTIES[difficulty]; }
+  function getHiKey() { return "md_hi_" + difficulty; }
+
+  let score = 0, hi = Number(localStorage.getItem(getHiKey()) || 0);
+  let nextExtraLifeScore = getDiff().extraLifeStep;
+  let wave = 1, lives = getDiff().startLives, state = "title";
+  let dragonLevel = 1;
+  let weapon = { id: "beam", label: "BEAM", ammo: 2, color: "#78f3ff" };
   let beamEffects = [];
   let roulette = null;
 
@@ -462,11 +541,46 @@
   let bossWarningTimer = 0, waveClearLockTimer = 0, waveClearInfo = null;
   let waveShotsFired = 0, waveShotsHit = 0, waveEnemyShots = 0, waveHitsTaken = 0;
 
-  $("hi").textContent = String(hi).padStart(4, "0");
   for (let i = 0; i < 75; i++) stars.push({x: Math.random()*W, y: Math.random()*H, s: Math.random()<.8?1:2});
 
+  function setDifficulty(newDiff, allowMidGameReset = false) {
+    if (!DIFFICULTIES[newDiff]) return;
+    if (difficulty === newDiff && !allowMidGameReset) return;
+    difficulty = newDiff;
+    hi = Number(localStorage.getItem(getHiKey()) || 0);
+    document.querySelectorAll("[data-diff]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.diff === difficulty);
+    });
+    if (state !== "title" && allowMidGameReset) {
+      stopBossHum();
+      stopMusic();
+      clearKeys(false);
+      $("pause").textContent = "PAUSE";
+      score = 0;
+      wave = 1;
+      lives = getDiff().startLives;
+      nextExtraLifeScore = getDiff().extraLifeStep;
+      dragonLevel = 1;
+      weapon = { id: "beam", label: "BEAM", ammo: 2, color: "#78f3ff" };
+      roulette = null;
+      waveClearInfo = null;
+      player = newPlayer();
+      makeWave();
+      state = "title";
+    } else if (state === "title") {
+      lives = getDiff().startLives;
+      makeWave();
+    }
+    updateHud();
+  }
+  function cycleDifficulty(dir) {
+    const idx = DIFF_ORDER.indexOf(difficulty);
+    const nextIdx = (idx + dir + DIFF_ORDER.length) % DIFF_ORDER.length;
+    setDifficulty(DIFF_ORDER[nextIdx], false);
+  }
+
   function newPlayer() {
-    return { x: W/2-24, y: H-62, w: 48, h: 24, speed: 430, cooldown: 0 };
+    return { x: W/2-24, y: H-62, w: 48, h: 24, speed: 430, cooldown: 0, specialCooldown: 0 };
   }
   function makeBossBarriers() {
     const out = [];
@@ -540,22 +654,37 @@
     return BOSS_NAMES[Math.min(level - 1, BOSS_NAMES.length - 1)];
   }
   function makeWave() {
+    const d = getDiff();
     stopBossHum();
     boss = null;
     bossBeam = null;
     bossBombs = [];
     barriers = [];
     enemies = [];
-    const cols = 11, rows = 5;
-    for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
-      enemies.push({
-        x: 115+c*51, y: 95+r*38, row:r, col:c, w:30, h:22,
-        type: r===0 ? "bat" : (r<3 ? "ghost" : "slime"),
-        alive:true, frame:0
-      });
+    for (let r = 0; r < d.rows; r++) {
+      for (let c = 0; c < d.cols; c++) {
+        enemies.push({
+          x: d.startX + c * d.gapX,
+          y: 92 + r * d.gapY,
+          row: r,
+          col: c,
+          w: 30,
+          h: 22,
+          type: r === 0 ? "bat" : (r < (d.rows === 4 ? 2 : 3) ? "ghost" : "slime"),
+          alive: true,
+          frame: 0
+        });
+      }
     }
-    formation = {dir:1, speed: 26 + (wave-1)*9, stepClock:0, stepEvery:0.46};
-    enemyFireTimer = 1.0;
+    formation = {
+      dir: 1,
+      speed: d.baseSpeed + (wave - 1) * d.speedPerWave,
+      stepClock: 0,
+      stepEvery: d.stepEvery,
+      cols: d.cols,
+      total: d.cols * d.rows
+    };
+    enemyFireTimer = 1.0 * d.fireIntervalMult;
     bullets = [];
     enemyBullets = [];
     beamEffects = [];
@@ -564,6 +693,7 @@
     dragonInterval = 11 + Math.random() * 7;
   }
   function makeBossWave() {
+    const d = getDiff();
     stopBossHum();
     enemies = [];
     bullets = [];
@@ -576,7 +706,7 @@
     dragonTimer = 0;
     dragonInterval = 7.5 + Math.random() * 4.5;
     const bossLevel = Math.max(1, Math.floor(wave / 3));
-    const maxHp = 26 + bossLevel * 10;
+    const maxHp = Math.round((26 + bossLevel * 10) * d.bossHpMult);
     boss = {
       x: W / 2 - 52,
       y: 80,
@@ -584,12 +714,12 @@
       w: 104,
       h: 56,
       dir: 1,
-      speed: 112 + (bossLevel - 1) * 16,
+      speed: (112 + (bossLevel - 1) * 16) * d.bossSpeedMult,
       hp: maxHp,
       maxHp,
       level: bossLevel,
       name: getBossTitle(bossLevel),
-      fireTimer: 1.1,
+      fireTimer: 1.1 * d.bossFireMult,
       patternStep: 0,
       phaseTime: 0,
       flashTimer: 0,
@@ -605,13 +735,19 @@
     dragonInterval = isBossWave ? (7.5 + Math.random() * 4.5) : (11 + Math.random() * 7);
   }
   function reset() {
+    const d = getDiff();
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     stopBossHum();
     stopMusic();
     clearKeys(true);
     $("pause").textContent = "PAUSE";
-    score = 0; nextExtraLifeScore = EXTRA_LIFE_STEP;
-    wave = 1; lives = 3; weapon = null; roulette = null;
+    score = 0;
+    nextExtraLifeScore = d.extraLifeStep;
+    wave = 1;
+    lives = d.startLives;
+    dragonLevel = 1;
+    weapon = { id: "beam", label: "BEAM", ammo: 2, color: "#78f3ff" };
+    roulette = null;
     waveClearInfo = null; bossWarningTimer = 0; waveClearLockTimer = 0;
     musicStep = 0;
     resetWaveStats();
@@ -625,17 +761,37 @@
     updateHud();
   }
   function updateHud() {
+    const d = getDiff();
     $("score").textContent = String(score).padStart(4,"0");
     $("hi").textContent = String(hi).padStart(4,"0");
     $("wave").textContent = wave;
     $("lives").textContent = lives;
+
+    const diffBadge = $("diffBadge");
+    diffBadge.textContent = d.label;
+    diffBadge.className = "diff-badge " + d.id;
+
     const badge = $("weaponStatus");
+    const spBtn = $("specialTouchBtn");
     badge.className = "ammo-badge";
     if (weapon && weapon.ammo > 0) {
-      badge.textContent = `${weapon.label}: ${weapon.ammo}`;
+      badge.textContent = `龍砲Lv${dragonLevel} ${weapon.label}:${weapon.ammo}`;
       badge.classList.add(weapon.id);
+      if (spBtn) {
+        spBtn.textContent = `龍砲 ${weapon.ammo}`;
+        spBtn.classList.remove("empty");
+        spBtn.style.borderColor = weapon.color;
+        spBtn.style.color = weapon.color;
+      }
     } else {
-      badge.textContent = "NORMAL: ∞";
+      badge.textContent = `龍砲Lv${dragonLevel} EMPTY`;
+      badge.classList.add("empty");
+      if (spBtn) {
+        spBtn.textContent = "龍砲 0";
+        spBtn.classList.add("empty");
+        spBtn.style.borderColor = "";
+        spBtn.style.color = "";
+      }
     }
   }
   function grantExtraLife(x, y) {
@@ -646,12 +802,37 @@
   }
   function addScore(n, x=W/2, y=100) {
     score += n;
-    if (score > hi) { hi = score; localStorage.setItem("md_hi", String(hi)); }
+    if (score > hi) { hi = score; localStorage.setItem(getHiKey(), String(hi)); }
     while (score >= nextExtraLifeScore) {
       grantExtraLife(x, y);
-      nextExtraLifeScore += EXTRA_LIFE_STEP;
+      nextExtraLifeScore += getDiff().extraLifeStep;
     }
     updateHud();
+  }
+  function applyDragonReward(chosen) {
+    const prevLevel = dragonLevel;
+    if (dragonLevel < 3) dragonLevel++;
+    const leveledUp = dragonLevel > prevLevel;
+
+    let gain = chosen.ammo;
+    if (chosen.id === "rapid") gain = 25 + (dragonLevel - 1) * 5;
+
+    let newAmmo = gain;
+    if (weapon && weapon.ammo > 0) {
+      if (weapon.id === chosen.id) {
+        newAmmo = Math.min(chosen.maxAmmo, weapon.ammo + gain);
+      } else {
+        const bonus = chosen.id === "rapid" ? 8 : 1;
+        newAmmo = Math.min(chosen.maxAmmo, gain + bonus);
+      }
+    }
+    weapon = {
+      id: chosen.id,
+      label: chosen.label,
+      ammo: newAmmo,
+      color: chosen.color
+    };
+    return leveledUp;
   }
   function startDragonRoulette(dx, dy) {
     if (state === "roulette" || state === "wave_clear") return;
@@ -661,6 +842,7 @@
     const len = WEAPON_DEFS.length;
     const targetIdx = Math.floor(Math.random() * len);
     const totalSteps = len * 4 + targetIdx;
+    const nextLv = Math.min(3, dragonLevel + 1);
     roulette = {
       dx, dy,
       targetIdx,
@@ -670,24 +852,27 @@
       elapsed: 0,
       stepTimer: 0,
       settled: false,
-      holdTimer: 0.48
+      holdTimer: 0.55,
+      willLevelUp: dragonLevel < 3,
+      nextLv,
+      leveledUp: false
     };
     state = "roulette";
   }
   function finishRoulette() {
     if (!roulette) return;
+    if (!roulette.applied) {
+      const chosen = WEAPON_DEFS[roulette.targetIdx];
+      roulette.leveledUp = applyDragonReward(chosen);
+      roulette.applied = true;
+    }
     const chosen = WEAPON_DEFS[roulette.targetIdx];
-    weapon = {
-      id: chosen.id,
-      label: chosen.label,
-      ammo: chosen.ammo,
-      color: chosen.color
-    };
     clearKeys(true);
-    player.cooldown = 0;
+    player.specialCooldown = 0;
     invulnerable = Math.max(invulnerable, 0.9);
     updateHud();
-    addFloatingText(player.x + player.w/2, player.y - 16, `${chosen.label} x${chosen.ammo}`, chosen.color);
+    const lvTag = roulette.leveledUp ? `Lv.${dragonLevel} UP! ` : `Lv.${dragonLevel} `;
+    addFloatingText(player.x + player.w/2, player.y - 18, `${lvTag}${chosen.label} (${weapon.ammo})`, chosen.color);
     roulette = null;
     state = "playing";
     if (soundEnabled) initAudio();
@@ -711,12 +896,8 @@
           roulette.currentIdx = roulette.targetIdx;
           roulette.settled = true;
           const chosen = WEAPON_DEFS[roulette.targetIdx];
-          weapon = {
-            id: chosen.id,
-            label: chosen.label,
-            ammo: chosen.ammo,
-            color: chosen.color
-          };
+          roulette.leveledUp = applyDragonReward(chosen);
+          roulette.applied = true;
           sfx("power");
           updateHud();
         }
@@ -724,7 +905,11 @@
       if (!roulette.settled && roulette.elapsed >= 2.2) {
         roulette.currentIdx = roulette.targetIdx;
         roulette.settled = true;
+        const chosen = WEAPON_DEFS[roulette.targetIdx];
+        roulette.leveledUp = applyDragonReward(chosen);
+        roulette.applied = true;
         sfx("power");
+        updateHud();
       }
     } else {
       roulette.holdTimer -= dt;
@@ -733,12 +918,12 @@
       }
     }
   }
-  function consumeAmmo() {
-    if (!weapon) return;
+  function consumeSpecialAmmo() {
+    if (!weapon || weapon.ammo <= 0) return;
     weapon.ammo--;
     if (weapon.ammo <= 0) {
-      weapon = null;
-      addFloatingText(player.x + player.w/2, player.y - 14, "NORMAL SHOT", "#d5b8ff");
+      weapon.ammo = 0;
+      addFloatingText(player.x + player.w/2, player.y - 14, "龍砲ストック切れ", "#b2a8cc");
     }
     updateHud();
   }
@@ -775,7 +960,7 @@
     if (boss) {
       boss.chargeState = null;
       boss.y = boss.baseY;
-      boss.fireTimer = 1.1;
+      boss.fireTimer = 1.1 * getDiff().bossFireMult;
     }
     shakeTimer = 0.55;
     flashTimer = 0.22;
@@ -881,13 +1066,14 @@
       sfx("enemy");
     }
   }
-  function detonateBomb(bx, by) {
-    const radius = 84;
+  function detonateBomb(bx, by, lv = 1) {
+    const radius = lv === 1 ? 84 : (lv === 2 ? 115 : 150);
+    const bossDmg = lv === 1 ? 7 : (lv === 2 ? 10 : 14);
     let hitAny = false;
-    shakeTimer = 0.28;
+    shakeTimer = lv >= 3 ? 0.42 : 0.28;
     sfx("bomb_boom");
-    spawnExplosion(bx, by, "#ff9a76", 26, true);
-    spawnExplosion(bx, by, "#ffe27a", 16, false);
+    spawnExplosion(bx, by, "#ff9a76", 20 + lv * 8, true);
+    spawnExplosion(bx, by, "#ffe27a", 12 + lv * 4, false);
 
     for (const s of barriers) {
       if (s.hp > 0 && Math.hypot(s.x + 2.5 - bx, s.y + 2.5 - by) <= 24) {
@@ -923,7 +1109,7 @@
       const cy = Math.max(boss.y, Math.min(by, boss.y + boss.h));
       if (Math.hypot(cx - bx, cy - by) <= radius) {
         hitAny = true;
-        damageBoss(7, cx, cy);
+        damageBoss(bossDmg, cx, cy);
       }
     }
 
@@ -942,16 +1128,18 @@
     if (hitAny) waveShotsHit++;
   }
   function fireBeam() {
+    const lv = dragonLevel;
+    const beamW = lv === 1 ? 24 : (lv === 2 ? 38 : 54);
+    const bossDmg = lv === 1 ? 5 : (lv === 2 ? 7 : 10);
     const cx = Math.round(player.x + player.w / 2);
-    const beamX = cx - 12;
-    const beamW = 24;
+    const beamX = cx - Math.floor(beamW / 2);
     let hitAny = false;
     waveShotsFired++;
-    beamEffects.push({ x: beamX, w: beamW, timer: 0.22, max: 0.22 });
+    beamEffects.push({ x: beamX, w: beamW, timer: 0.24, max: 0.24, lv });
     sfx("beam");
-    shakeTimer = 0.16;
-    player.cooldown = 0.42;
-    consumeAmmo();
+    shakeTimer = lv >= 3 ? 0.26 : 0.16;
+    player.specialCooldown = 0.36;
+    consumeSpecialAmmo();
 
     for (const bb of bossBombs) {
       if (!bb.dead && !bb.primed && bb.x + 7 > beamX && bb.x - 7 < beamX + beamW) {
@@ -976,7 +1164,7 @@
 
     if (boss && boss.hp > 0 && boss.x + boss.w > beamX && boss.x < beamX + beamW) {
       hitAny = true;
-      damageBoss(5, Math.max(boss.x, Math.min(boss.x + boss.w, cx)), boss.y + boss.h);
+      damageBoss(bossDmg, Math.max(boss.x, Math.min(boss.x + boss.w, cx)), boss.y + boss.h);
     }
 
     if (dragon && dragon.x + dragon.w > beamX && dragon.x < beamX + beamW) {
@@ -993,56 +1181,16 @@
 
     if (hitAny) waveShotsHit++;
   }
-  function shoot() {
+  function shootNormal() {
     if (player.cooldown > 0) return;
-    const mode = weapon ? weapon.id : "normal";
-
-    if (mode === "beam") {
-      fireBeam();
-      return;
-    }
-    if (mode === "bomb") {
-      if (bullets.length < 1) {
-        waveShotsFired++;
-        bullets.push({
-          x: player.x + 21,
-          y: player.y - 14,
-          w: 6,
-          h: 14,
-          vy: -780,
-          kind: "bomb"
-        });
-        sfx("bomb_shot");
-        player.cooldown = 0.34;
-        consumeAmmo();
-      }
-      return;
-    }
-    if (mode === "rapid") {
-      if (bullets.length < 3) {
-        waveShotsFired++;
-        bullets.push({
-          x: player.x + 23,
-          y: player.y - 12,
-          w: 3,
-          h: 16,
-          vy: -1200,
-          kind: "rapid"
-        });
-        sfx("shot");
-        player.cooldown = 0.13;
-        consumeAmmo();
-      }
-      return;
-    }
-
-    if (bullets.length < 1) {
+    if (bullets.filter(b => b.kind === "normal").length < 1) {
       waveShotsFired++;
       bullets.push({
         x: player.x + 23,
         y: player.y - 12,
         w: 3,
         h: 15,
+        vx: 0,
         vy: -900,
         kind: "normal"
       });
@@ -1050,22 +1198,73 @@
       player.cooldown = 0.22;
     }
   }
+  function shootSpecial() {
+    if (player.specialCooldown > 0 || !weapon || weapon.ammo <= 0) return;
+    const lv = dragonLevel;
+
+    if (weapon.id === "beam") {
+      fireBeam();
+      return;
+    }
+    if (weapon.id === "bomb") {
+      if (bullets.filter(b => b.kind === "bomb").length < 1) {
+        waveShotsFired++;
+        bullets.push({
+          x: player.x + 21,
+          y: player.y - 14,
+          w: 7,
+          h: 14,
+          vx: 0,
+          vy: -780,
+          kind: "bomb",
+          lv
+        });
+        sfx("bomb_shot");
+        player.specialCooldown = 0.34;
+        consumeSpecialAmmo();
+      }
+      return;
+    }
+    if (weapon.id === "rapid") {
+      const maxOnScreen = lv * 3;
+      if (bullets.filter(b => b.kind === "rapid").length < maxOnScreen) {
+        waveShotsFired++;
+        if (lv === 1) {
+          bullets.push({ x: player.x + 23, y: player.y - 12, w: 3, h: 16, vx: 0, vy: -1200, kind: "rapid" });
+        } else if (lv === 2) {
+          bullets.push({ x: player.x + 17, y: player.y - 12, w: 3, h: 16, vx: -45, vy: -1240, kind: "rapid" });
+          bullets.push({ x: player.x + 29, y: player.y - 12, w: 3, h: 16, vx: 45, vy: -1240, kind: "rapid" });
+        } else {
+          bullets.push({ x: player.x + 23, y: player.y - 14, w: 3, h: 16, vx: 0, vy: -1280, kind: "rapid" });
+          bullets.push({ x: player.x + 16, y: player.y - 10, w: 3, h: 15, vx: -125, vy: -1250, kind: "rapid" });
+          bullets.push({ x: player.x + 30, y: player.y - 10, w: 3, h: 15, vx: 125, vy: -1250, kind: "rapid" });
+        }
+        sfx("shot");
+        player.specialCooldown = lv === 1 ? 0.13 : (lv === 2 ? 0.12 : 0.11);
+        consumeSpecialAmmo();
+      }
+    }
+  }
   function resumeFromHit(triggerAction) {
     if (state !== "hit_wait") return;
     state = "playing";
     invulnerable = 2.0;
     player.cooldown = 0.18;
+    player.specialCooldown = 0.18;
     if (triggerAction === "fire") {
       keys.Space = false;
       fireLockedUntilRelease = true;
+    } else if (triggerAction === "special") {
+      keys.Special = false;
+      specialLockedUntilRelease = true;
     }
     if (soundEnabled) {
       initAudio();
       if (dragon) startBossHum();
     }
   }
-  function getLateGameBoost(aliveCount) {
-    const ratio = aliveCount / 55;
+  function getLateGameBoost(aliveCount, totalCount) {
+    const ratio = aliveCount / Math.max(1, totalCount);
     let boost = 0.22 + Math.pow(ratio, 1.45) * 0.78;
     if (aliveCount <= 8) boost *= 0.72;
     if (aliveCount <= 4) boost *= 0.62;
@@ -1085,6 +1284,7 @@
     sfx("boss_charge");
   }
   function startBossBomb() {
+    const d = getDiff();
     const cx = boss.x + boss.w / 2;
     const by = boss.y + boss.h;
     const px = player.x + player.w / 2;
@@ -1093,7 +1293,7 @@
       x: cx,
       y: by,
       vx,
-      vy: 195 + (boss.level - 3) * 14,
+      vy: (195 + (boss.level - 3) * 14) * d.bulletSpeedMult,
       primed: false,
       fuse: 0.46,
       radius: 58,
@@ -1101,7 +1301,7 @@
     });
     waveEnemyShots++;
     sfx("bomb_shot");
-    boss.fireTimer = 1.35;
+    boss.fireTimer = 1.35 * d.bossFireMult;
   }
   function startBossCharge() {
     const targetX = Math.max(20, Math.min(W - boss.w - 20, player.x + player.w / 2 - boss.w / 2));
@@ -1114,6 +1314,7 @@
     sfx("boss_charge");
   }
   function updateBossSpecials(dt) {
+    const d = getDiff();
     if (bossBeam) {
       bossBeam.timer -= dt;
       if (bossBeam.phase === "charge") {
@@ -1131,7 +1332,7 @@
         }
         if (bossBeam && bossBeam.timer <= 0) {
           bossBeam = null;
-          if (boss) boss.fireTimer = 1.25;
+          if (boss) boss.fireTimer = 1.25 * d.bossFireMult;
         }
       }
     }
@@ -1172,6 +1373,7 @@
   }
   function updateBoss(dt) {
     if (!boss || boss.hp <= 0) return;
+    const d = getDiff();
     const enraged = boss.hp <= boss.maxHp * 0.5;
     boss.phaseTime += dt;
     boss.flashTimer = Math.max(0, boss.flashTimer - dt);
@@ -1223,7 +1425,7 @@
         if (boss.y <= boss.baseY) {
           boss.y = boss.baseY;
           boss.chargeState = null;
-          boss.fireTimer = 1.3;
+          boss.fireTimer = 1.3 * d.bossFireMult;
         }
       }
       return;
@@ -1243,7 +1445,7 @@
     if (boss.fireTimer <= 0) {
       const cx = boss.x + boss.w / 2;
       const by = boss.y + boss.h - 4;
-      const baseSpeed = 240 + (boss.level - 1) * 20 + (enraged ? 30 : 0);
+      const baseSpeed = (240 + (boss.level - 1) * 20 + (enraged ? 30 : 0)) * d.bulletSpeedMult;
       const step = boss.patternStep++;
 
       if (boss.level === 1) {
@@ -1293,7 +1495,7 @@
         }
       }
 
-      boss.fireTimer = Math.max(0.55, (enraged ? 0.78 : 1.08) - (boss.level - 1) * 0.07);
+      boss.fireTimer = Math.max(0.45, ((enraged ? 0.78 : 1.08) - (boss.level - 1) * 0.07) * d.bossFireMult);
     }
   }
   function fireBossSpread(cx, by, baseSpeed) {
@@ -1371,15 +1573,22 @@
 
     if (state !== "playing") return;
 
+    const d = getDiff();
+
     if (keys.ArrowLeft || keys.a || keys.A) player.x -= player.speed*dt;
     if (keys.ArrowRight || keys.d || keys.D) player.x += player.speed*dt;
     player.x = Math.max(12, Math.min(W-player.w-12, player.x));
     player.cooldown = Math.max(0, player.cooldown-dt);
-    if (keys.Space && !fireLockedUntilRelease) shoot();
+    player.specialCooldown = Math.max(0, player.specialCooldown-dt);
+    if (keys.Space && !fireLockedUntilRelease) shootNormal();
+    if (keys.Special && !specialLockedUntilRelease) shootSpecial();
     invulnerable = Math.max(0, invulnerable-dt);
 
-    for (const b of bullets) b.y += b.vy*dt;
-    bullets = bullets.filter(b => b.y+b.h>0);
+    for (const b of bullets) {
+      b.x += (b.vx || 0) * dt;
+      b.y += b.vy * dt;
+    }
+    bullets = bullets.filter(b => b.y + b.h > 0 && b.x + b.w > 0 && b.x < W);
     for (const b of enemyBullets) {
       b.x += (b.vx || 0) * dt;
       b.y += b.vy * dt;
@@ -1394,7 +1603,7 @@
     } else {
       if (!alive.length) { enterWaveClear(false); return; }
 
-      const lateBoost = getLateGameBoost(alive.length);
+      const lateBoost = getLateGameBoost(alive.length, formation.total);
       const waveFactor = Math.max(0.45, 1-(wave-1)*0.04);
       const pace = Math.max(0.045, formation.stepEvery * lateBoost * waveFactor);
 
@@ -1420,18 +1629,21 @@
       enemyFireTimer -= dt;
       if (enemyFireTimer <= 0) {
         const shooters = [];
-        for (let c=0; c<11; c++) {
+        for (let c = 0; c < formation.cols; c++) {
           const column = alive.filter(e=>e.col===c).sort((a,b)=>b.y-a.y);
           if (column.length) shooters.push(column[0]);
         }
         if (shooters.length) {
           const e = shooters[Math.floor(Math.random()*shooters.length)];
           const endgameBulletBoost = alive.length <= 5 ? 45 : (alive.length <= 12 ? 25 : 0);
-          enemyBullets.push({x:e.x+14,y:e.y+20,w:4,h:13,vx:0,vy:195+(wave-1)*16+endgameBulletBoost});
+          enemyBullets.push({
+            x: e.x + 14, y: e.y + 20, w: 4, h: 13, vx: 0,
+            vy: (195 + (wave - 1) * 16 + endgameBulletBoost) * d.bulletSpeedMult
+          });
           waveEnemyShots++;
         }
         const endgameCadence = alive.length <= 5 ? 0.68 : 1.0;
-        enemyFireTimer = Math.max(0.32, 1.0-(wave-1)*0.045) * endgameCadence * (0.7+Math.random()*0.7);
+        enemyFireTimer = Math.max(0.28, (1.0 - (wave - 1) * 0.045) * d.fireIntervalMult) * endgameCadence * (0.7 + Math.random() * 0.7);
       }
     }
 
@@ -1450,7 +1662,7 @@
         if (!bb.dead && !bb.primed && hitRect(b, { x: bb.x - 7, y: bb.y - 7, w: 14, h: 14 })) {
           b.dead = true;
           if (b.kind === "bomb") {
-            detonateBomb(b.x + b.w/2, b.y + b.h/2);
+            detonateBomb(b.x + b.w/2, b.y + b.h/2, b.lv || 1);
           } else {
             bb.dead = true;
             waveShotsHit++;
@@ -1465,7 +1677,7 @@
       for (const e of alive) if (e.alive && hitRect(b,e)) {
         b.dead = true;
         if (b.kind === "bomb") {
-          detonateBomb(b.x + b.w/2, b.y + b.h/2);
+          detonateBomb(b.x + b.w/2, b.y + b.h/2, b.lv || 1);
         } else {
           waveShotsHit++;
           e.alive = false;
@@ -1479,7 +1691,7 @@
       if (!b.dead && boss && boss.hp > 0 && hitRect(b, boss)) {
         b.dead = true;
         if (b.kind === "bomb") {
-          detonateBomb(b.x + b.w/2, b.y + b.h/2);
+          detonateBomb(b.x + b.w/2, b.y + b.h/2, b.lv || 1);
         } else {
           waveShotsHit++;
           damageBoss(1, b.x + b.w/2, b.y);
@@ -1488,7 +1700,7 @@
       if (!b.dead && dragon && hitRect(b,dragon)) {
         b.dead = true;
         if (b.kind === "bomb") {
-          detonateBomb(b.x + b.w/2, b.y + b.h/2);
+          detonateBomb(b.x + b.w/2, b.y + b.h/2, b.lv || 1);
         } else {
           waveShotsHit++;
           const pts = [50,100,150,300][Math.floor(Math.random()*4)];
@@ -1507,7 +1719,7 @@
         if (shield) {
           b.dead = true;
           if (b.kind === "bomb") {
-            detonateBomb(b.x + b.w / 2, b.y);
+            detonateBomb(b.x + b.w / 2, b.y, b.lv || 1);
           } else {
             shield.hp--;
             spawnExplosion(b.x, b.y, "#78a8ff", 4, false);
@@ -1586,7 +1798,8 @@
     ctx.textAlign = "center";
     ctx.fillStyle = info.wasBoss ? "#ff98a8" : "#f4d57b";
     ctx.font = "bold 28px Consolas, monospace";
-    ctx.fillText(info.wasBoss ? `BOSS WAVE ${info.waveNum} CLEAR!` : `WAVE ${info.waveNum} CLEAR!`, W/2, by + 48);
+    const title = info.wasBoss ? `BOSS WAVE ${info.waveNum} CLEAR!` : `WAVE ${info.waveNum} CLEAR!`;
+    ctx.fillText(`${title} [${getDiff().label}]`, W/2, by + 48);
 
     ctx.font = "18px Consolas, monospace";
     const leftX = bx + 44, rightX = bx + boxW - 44;
@@ -1637,7 +1850,7 @@
     ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
     ctx.fillRect(0, 0, W, H);
 
-    const boxW = 540, boxH = 230;
+    const boxW = 550, boxH = 248;
     const bx = (W - boxW) / 2, by = (H - boxH) / 2;
     ctx.fillStyle = "#141024";
     ctx.fillRect(bx, by, boxW, boxH);
@@ -1648,15 +1861,23 @@
     ctx.textAlign = "center";
     ctx.fillStyle = "#f4d57b";
     ctx.font = "bold 22px Consolas, monospace";
-    ctx.fillText(roulette.settled ? "SPELL ACQUIRED!" : "DRAGON BONUS ROULETTE", W/2, by + 38);
+    let header = "DRAGON CANNON ROULETTE";
+    if (roulette.settled) {
+      header = roulette.leveledUp ? `DRAGON CANNON POWER UP! Lv.${dragonLevel}` : `DRAGON CANNON Lv.${dragonLevel} (MAX)`;
+    } else if (roulette.willLevelUp) {
+      header = `DRAGON ROULETTE  [Lv.${dragonLevel} → Lv.${roulette.nextLv}]`;
+    }
+    ctx.fillText(header, W/2, by + 38);
 
-    const cardW = 152, cardH = 98, gap = 16;
+    const cardW = 156, cardH = 104, gap = 16;
     const startX = W/2 - (cardW * 3 + gap * 2) / 2;
     const cardY = by + 62;
+    const previewLv = roulette.settled ? dragonLevel : roulette.nextLv;
 
     WEAPON_DEFS.forEach((w, idx) => {
       const cx = startX + idx * (cardW + gap);
       const active = idx === roulette.currentIdx;
+      const gainAmmo = w.id === "rapid" ? (25 + (previewLv - 1) * 5) : w.ammo;
       ctx.fillStyle = active ? "#271f45" : "#0d0a17";
       ctx.fillRect(cx, cardY, cardW, cardH);
       ctx.strokeStyle = active ? w.color : "#3c305c";
@@ -1669,13 +1890,13 @@
 
       ctx.fillStyle = active ? "#ffffff" : "#6d6387";
       ctx.font = "bold 16px Consolas, monospace";
-      ctx.fillText(`AMMO: ${w.ammo}`, cx + cardW/2, cardY + 68);
+      ctx.fillText(`+${gainAmmo} STOCK`, cx + cardW/2, cardY + 72);
     });
 
     const cur = WEAPON_DEFS[roulette.currentIdx];
     ctx.fillStyle = cur.color;
     ctx.font = "15px Consolas, monospace";
-    ctx.fillText(cur.desc, W/2, by + 196);
+    ctx.fillText(cur.desc, W/2, by + 206);
   }
   function draw() {
     ctx.save();
@@ -1733,7 +1954,6 @@
       ctx.fillText(`${boss.name} Lv.${boss.level}  (${boss.hp}/${boss.maxHp})`, W/2, barY + 21);
     }
 
-    // ボスビーム描画（伸びる点線予兆 → ロックオン点滅 → 発射）
     if (bossBeam) {
       const startY = boss ? boss.y + boss.h - 12 : 130;
       const groundY = 558;
@@ -1792,31 +2012,35 @@
     }
     for (const bm of beamEffects) {
       const alpha = bm.timer / bm.max;
-      ctx.fillStyle = `rgba(120, 243, 255, ${alpha * 0.45})`;
-      ctx.fillRect(bm.x - 4, 24, bm.w + 8, player.y - 24);
-      ctx.fillStyle = `rgba(220, 252, 255, ${alpha * 0.9})`;
-      ctx.fillRect(bm.x + 4, 24, bm.w - 8, player.y - 24);
+      ctx.fillStyle = bm.lv >= 3
+        ? `rgba(255, 226, 122, ${alpha * 0.42})`
+        : `rgba(120, 243, 255, ${alpha * 0.45})`;
+      ctx.fillRect(bm.x - 6, 24, bm.w + 12, player.y - 24);
+      ctx.fillStyle = `rgba(120, 243, 255, ${alpha * 0.65})`;
+      ctx.fillRect(bm.x, 24, bm.w, player.y - 24);
+      ctx.fillStyle = `rgba(235, 253, 255, ${alpha * 0.95})`;
+      ctx.fillRect(bm.x + Math.floor(bm.w * 0.25), 24, Math.ceil(bm.w * 0.5), player.y - 24);
     }
 
     if (player && state !== "player_hit" && state !== "over" && state !== "boss_warning") {
       const blink = state === "hit_wait" || invulnerable > 0;
       if (!blink || Math.floor(performance.now()/110)%2===0) {
-        const mageColor = weapon ? weapon.color : "#c8a8ff";
+        const mageColor = (weapon && weapon.ammo > 0) ? weapon.color : "#c8a8ff";
         pixelSprite(SPRITES.player,player.x,player.y,3, mageColor);
       }
     }
     for (const b of bullets) {
       if (b.kind === "bomb") {
         ctx.fillStyle = "#ff9a76";
-        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
         ctx.fillStyle = "#fff1c9";
-        ctx.fillRect(b.x+1, b.y+2, b.w-2, 4);
+        ctx.fillRect(Math.round(b.x)+1, Math.round(b.y)+2, b.w-2, 4);
       } else if (b.kind === "rapid") {
         ctx.fillStyle = "#ffe27a";
-        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
       } else {
         ctx.fillStyle = "#f7f0b8";
-        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
       }
     }
     ctx.fillStyle="#ff7466";
@@ -1879,20 +2103,30 @@
       ctx.fillText("DEFENDER DOWN!", W/2, 262);
       ctx.fillStyle = "#efeaff";
       ctx.font = "17px Consolas, monospace";
-      ctx.fillText("PRESS MOVE OR FIRE TO CONTINUE", W/2, 305);
+      ctx.fillText("PRESS MOVE / FIRE / 龍砲 TO CONTINUE", W/2, 305);
     } else if (state!=="playing" && state!=="player_hit") {
       ctx.fillStyle="rgba(0,0,0,.68)"; ctx.fillRect(0,0,W,H);
       ctx.textAlign="center";
       ctx.fillStyle="#f4d57b";
       ctx.font="bold 34px Consolas, monospace";
       const title = state==="title"?"MAGIC DEFENDERS":state==="over"?"GAME OVER":"PAUSED";
-      ctx.fillText(title,W/2,260);
+      ctx.fillText(title,W/2,240);
       ctx.fillStyle="#efeaff"; ctx.font="18px Consolas, monospace";
-      if (state==="title") ctx.fillText("PRESS FIRE / SPACE / ENTER",W/2,305);
-      else if (state==="over") {
-        ctx.fillText("SCORE  "+String(score).padStart(4,"0"),W/2,305);
-        ctx.fillText("PRESS FIRE OR ENTER TO PLAY AGAIN",W/2,345);
-      } else ctx.fillText("PRESS P OR RESUME",W/2,310);
+      if (state==="title") {
+        const d = getDiff();
+        ctx.fillStyle = d.id === "easy" ? "#8effb0" : (d.id === "hard" ? "#ff8c9e" : "#ffe27a");
+        ctx.font = "bold 20px Consolas, monospace";
+        ctx.fillText(`◀  DIFFICULTY: ${d.label}  ▶`, W/2, 286);
+        ctx.fillStyle = "#b2a8cc";
+        ctx.font = "15px Consolas, monospace";
+        ctx.fillText(d.summary, W/2, 314);
+        ctx.fillStyle = "#efeaff";
+        ctx.font = "18px Consolas, monospace";
+        ctx.fillText("PRESS FIRE / SPACE / ENTER", W/2, 356);
+      } else if (state==="over") {
+        ctx.fillText(`SCORE  ${String(score).padStart(4,"0")}  [${getDiff().label}]`,W/2,292);
+        ctx.fillText("PRESS FIRE OR ENTER TO PLAY AGAIN",W/2,336);
+      } else ctx.fillText("PRESS P OR RESUME",W/2,300);
     }
   }
   function loop(t) {
@@ -1901,8 +2135,19 @@
   }
   window.addEventListener("keydown", e=>{
     if (["ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
-    const isMoveKey = ["ArrowLeft","ArrowRight"].includes(e.code) || ["a","A","d","D"].includes(e.key);
+    const isLeftKey = e.code === "ArrowLeft" || e.key === "a" || e.key === "A";
+    const isRightKey = e.code === "ArrowRight" || e.key === "d" || e.key === "D";
+    const isMoveKey = isLeftKey || isRightKey;
     const isFireKey = e.code === "Space";
+    const isSpecialKey = e.key === "x" || e.key === "X" || e.key === "c" || e.key === "C" || e.code === "ShiftLeft" || e.code === "ShiftRight";
+
+    if (state === "title" && !e.repeat) {
+      if (isLeftKey) { cycleDifficulty(-1); return; }
+      if (isRightKey) { cycleDifficulty(1); return; }
+      if (e.key === "1") { setDifficulty("easy", false); return; }
+      if (e.key === "2") { setDifficulty("normal", false); return; }
+      if (e.key === "3") { setDifficulty("hard", false); return; }
+    }
 
     if (state === "wave_clear" && waveClearLockTimer <= 0 && !e.repeat && (isFireKey || e.code === "Enter")) {
       advanceToNextWave();
@@ -1912,8 +2157,8 @@
       }
       return;
     }
-    if (state === "hit_wait" && (isMoveKey || isFireKey)) {
-      resumeFromHit(isFireKey ? "fire" : "move");
+    if (state === "hit_wait" && (isMoveKey || isFireKey || isSpecialKey)) {
+      resumeFromHit(isFireKey ? "fire" : (isSpecialKey ? "special" : "move"));
       if (isMoveKey) keys[e.key] = true;
       return;
     }
@@ -1931,15 +2176,21 @@
     }
     if (isFireKey) {
       if (!fireLockedUntilRelease) keys.Space = true;
+    } else if (isSpecialKey) {
+      if (!specialLockedUntilRelease) keys.Special = true;
     } else {
       keys[e.key] = true;
     }
     if (e.key==="p"||e.key==="P") togglePause();
   });
   window.addEventListener("keyup", e=>{
+    const isSpecialKey = e.key === "x" || e.key === "X" || e.key === "c" || e.key === "C" || e.code === "ShiftLeft" || e.code === "ShiftRight";
     if (e.code === "Space") {
       keys.Space = false;
       fireLockedUntilRelease = false;
+    } else if (isSpecialKey) {
+      keys.Special = false;
+      specialLockedUntilRelease = false;
     } else {
       keys[e.key] = false;
     }
@@ -1951,9 +2202,13 @@
 
   document.querySelectorAll("[data-control]").forEach(button => {
     const action = button.dataset.control;
-    const key = action==="left" ? "ArrowLeft" : action==="right" ? "ArrowRight" : "Space";
+    const key = action === "left" ? "ArrowLeft" : (action === "right" ? "ArrowRight" : (action === "special" ? "Special" : "Space"));
     const press = e => {
       if (e.cancelable) e.preventDefault();
+      if (state === "title" && (action === "left" || action === "right")) {
+        cycleDifficulty(action === "left" ? -1 : 1);
+        return;
+      }
       if (action === "fire" && state === "wave_clear" && waveClearLockTimer <= 0) {
         advanceToNextWave();
         keys.Space = false;
@@ -1968,14 +2223,13 @@
         return;
       }
       if (state === "hit_wait") {
-        resumeFromHit(action === "fire" ? "fire" : "move");
-        if (action !== "fire") keys[key] = true;
+        resumeFromHit(action === "fire" ? "fire" : (action === "special" ? "special" : "move"));
+        if (action === "left" || action === "right") keys[key] = true;
         return;
       }
       if (state === "playing") initAudio();
-      if (action === "fire") {
-        fireLockedUntilRelease = false;
-      }
+      if (action === "fire") fireLockedUntilRelease = false;
+      if (action === "special") specialLockedUntilRelease = false;
       keys[key] = true;
       if (button.setPointerCapture && e.pointerId !== undefined) {
         try { button.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1985,6 +2239,7 @@
       if (e.cancelable) e.preventDefault();
       keys[key] = false;
       if (action === "fire") fireLockedUntilRelease = false;
+      if (action === "special") specialLockedUntilRelease = false;
     };
     button.addEventListener("pointerdown", press);
     button.addEventListener("pointerup", release);
@@ -1992,10 +2247,18 @@
     button.addEventListener("lostpointercapture", () => {
       keys[key] = false;
       if (action === "fire") fireLockedUntilRelease = false;
+      if (action === "special") specialLockedUntilRelease = false;
     });
     button.addEventListener("contextmenu", e => { if (e.cancelable) e.preventDefault(); });
     button.addEventListener("selectstart", e => { if (e.cancelable) e.preventDefault(); });
   });
+
+  document.querySelectorAll("[data-diff]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      setDifficulty(btn.dataset.diff, true);
+    });
+  });
+
   $("start").addEventListener("click",reset);
   $("pause").addEventListener("click",togglePause);
   $("sound").addEventListener("click",()=>setSound(!soundEnabled));
@@ -2006,10 +2269,22 @@
     if (q("hi")) q("hi").textContent = "0000";
     if (q("wave")) q("wave").textContent = "1";
     if (q("lives")) q("lives").textContent = "3";
-    if (q("weaponStatus")) {
-      q("weaponStatus").textContent = "NORMAL";
-      q("weaponStatus").className = "ammo-badge";
+    if (q("diffBadge")) {
+      q("diffBadge").textContent = "NORMAL";
+      q("diffBadge").className = "diff-badge normal";
     }
+    if (q("weaponStatus")) {
+      q("weaponStatus").textContent = "龍砲Lv1 BEAM:2";
+      q("weaponStatus").className = "ammo-badge beam";
+    }
+    if (q("specialTouchBtn")) {
+      q("specialTouchBtn").textContent = "龍砲 2";
+      q("specialTouchBtn").className = "";
+      q("specialTouchBtn").removeAttribute("style");
+    }
+    clone.querySelectorAll("[data-diff]").forEach(b => {
+      b.classList.toggle("active", b.dataset.diff === "normal");
+    });
     if (q("pause")) q("pause").textContent = "PAUSE";
     if (q("sound")) q("sound").textContent = "SOUND: ON";
     const source = "<!doctype html>\n" + clone.outerHTML;
